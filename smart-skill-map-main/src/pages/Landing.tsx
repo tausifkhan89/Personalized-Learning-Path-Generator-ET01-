@@ -54,8 +54,14 @@ const Landing = () => {
             </span>
           </div>
           <div className="space-x-4">
-            <Button variant="ghost">Login</Button>
-            <Button>Sign Up</Button>
+            <Button variant="ghost"
+            onClick={() => navigate('/login')}>
+              Login
+            </Button>
+            <Button
+            onClick={() => navigate('/signup')}>
+              Sign Up
+            </Button>
           </div>
         </div>
       </header>

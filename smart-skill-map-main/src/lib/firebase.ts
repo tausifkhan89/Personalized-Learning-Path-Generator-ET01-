@@ -1,9 +1,8 @@
-// src/lib/firebase.ts
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, doc, getDoc } from "firebase/firestore";
 
-// Your Firebase config from Firebase Console
+// Firebase config (use your .env variables)
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -19,3 +18,15 @@ const app = initializeApp(firebaseConfig);
 // Export services
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+
+// ✅ Helper function to fetch user data from Firestore
+export const getUserData = async (userId?: string) => {
+  if (!userId) {
+    throw new Error("getUserData: userId is undefined or null!");
+  }
+
+  const userRef = doc(db, "users", userId);
+  const snap = await getDoc(userRef);
+
+  return snap.exists() ? snap.data() : null;
+};

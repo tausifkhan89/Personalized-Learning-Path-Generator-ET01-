@@ -1,69 +1,37 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { auth } from "@/lib/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "@/lib/firebase"; // make sure this path is correct
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
-const Login = () => {
-  const [email, setEmail] = useState("");
+export default function Login() {
+  const [email, setEmail]       = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [busy, setBusy]         = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-
+    setBusy(true);
     try {
-      const userCred = await signInWithEmailAndPassword(auth, email, password);
-      console.log("Login success:", userCred.user);
+      await signInWithEmailAndPassword(auth, email, password);
       navigate("/skills");
     } catch (err: any) {
-      console.error("Login failed:", err);
-      setError(err.message);
+      alert(err.message);
+    } finally {
+      setBusy(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="w-full max-w-md space-y-6 p-6 bg-white shadow rounded-xl">
-        <h1 className="text-2xl font-bold text-center">Login</h1>
-        <form onSubmit={handleLogin} className="space-y-4">
-          <Input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <Input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-
-          {error && <p className="text-red-500 text-sm">{error}</p>}
-
-          <Button type="submit" className="w-full" size="lg">
-            Login
-          </Button>
-        </form>
-
-        <p className="text-sm text-center">
-          Don’t have an account?{" "}
-          <span
-            className="text-blue-600 cursor-pointer"
-            onClick={() => navigate("/signup")}
-          >
-            Sign Up
-          </span>
-        </p>
-      </div>
-    </div>
+    <form onSubmit={handleLogin} className="p-6 max-w-md mx-auto">
+      <h1 className="text-2xl font-bold mb-4">Log In</h1>
+      <input className="border p-2 mb-2 w-full" placeholder="Email" type="email"
+             value={email} onChange={(e) => setEmail(e.target.value)} required />
+      <input className="border p-2 mb-4 w-full" placeholder="Password" type="password"
+             value={password} onChange={(e) => setPassword(e.target.value)} required />
+      <button disabled={busy} className="bg-blue-600 text-white px-4 py-2 rounded w-full">
+        {busy ? "Logging in..." : "Log In"}
+      </button>
+    </form>
   );
-};
-
-export default Login;
+}
